@@ -166,6 +166,50 @@ class Telelumen:
             return False
     
     @staticmethod
+    def play_script(lum: Luminaire, script: str) -> bool:
+        """
+        Play a script on a single luminaire.
+        
+        Args:
+            lum: Luminaire object
+            script: Script string to execute
+        
+        Returns:
+            True on success, False on failure
+        """
+        try:
+            ## TODO : Check that script and luminaire channels are compatible before sending the script
+            lum_channels = len(lum.get_drive_levels())
+            script_channels = Telelumen.get_script_channels(script)
+
+            if lum_channels != script_channels:
+                raise Exception(f"Channel mismatch: Luminaire has {lum_channels} channels, but script requires {script_channels} channels.")
+    
+            return TelelumenAPI.play_script(lum, script)
+        except Exception as e:
+            print(f"Failed to play script: {e}")
+            return False
+
+    @staticmethod
+    def get_script_channels(filename: str) -> int:
+        """
+        Get the number of channels used in a script.
+        
+        Args:
+            filename: Path to the script file
+        
+        Returns:
+            Number of channels used in the script
+        """
+        try:
+            # TODO : Check if filename exists and is a valid script file
+            # TODO : Implement proposer parser to count channels in the script
+            return 0
+        except Exception as e:
+            print(f"Failed to get script channels: {e}")
+            return 0
+        
+    @staticmethod
     def get_temperature(lum: Luminaire) -> Optional[float]:
         """
         Get the temperature of a single luminaire.

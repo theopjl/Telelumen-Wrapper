@@ -1,3 +1,5 @@
+import json
+import os
 from typing import Optional, List
 from api.telelumen_api import TelelumenAPI, Luminaire, Logger
 
@@ -178,7 +180,6 @@ class Telelumen:
             True on success, False on failure
         """
         try:
-            ## TODO : Check that script and luminaire channels are compatible before sending the script
             lum_channels = len(lum.get_drive_levels())
             script_channels = Telelumen.get_script_channels(script)
 
@@ -202,9 +203,25 @@ class Telelumen:
             Number of channels used in the script
         """
         try:
-            # TODO : Check if filename exists and is a valid script file
-            # TODO : Implement proposer parser to count channels in the script
-            return 0
+            if not os.path.isfile(filename):
+                raise FileNotFoundError(f"Script not found: {filename}")
+
+            with open(filename, "r", encoding="utf-8") as f:
+                script = json.load(f)
+
+            frames = script.get("frames") if isinstance(script, dict) else None
+            if not isinstance(frames, list) or not frames:
+                raise ValueError("Script has no 'frames' list")
+
+            frame = frames[0]
+            if not isinstance(frame, dict) or "drive_vector" not in frame:
+                raise ValueError("First frame has no 'drive_vector' field")
+
+            drive_vector = frame["drive_vector"]
+            if not isinstance(drive_vector, list):
+                raise ValueError("'drive_vector' must be a list")
+
+            return len(drive_vector)
         except Exception as e:
             print(f"Failed to get script channels: {e}")
             return 0
